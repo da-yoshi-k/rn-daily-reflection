@@ -1,29 +1,29 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/useColorScheme';
+import {Stack} from "expo-router";
+import {useEffect} from "react";
+import {PaperProvider} from "react-native-paper";
+import {useEntryStore} from "../lib/store";
+import {useAppTheme} from "../lib/theme";
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
-
-  if (!loaded) {
-    // Async font loading only occurs in development.
-    return null;
-  }
+  const hydrate = useEntryStore((s) => s.hydrate);
+  const theme = useAppTheme();
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
+    <PaperProvider theme={theme}>
+      <Stack
+        screenOptions={{
+          contentStyle: {backgroundColor: theme.colors.background}, // ★ここ
+          headerStyle: {backgroundColor: theme.colors.surface},
+          headerTitleStyle: {color: theme.colors.onSurface},
+          headerTintColor: theme.colors.onSurface,
+        }}>
+        <Stack.Screen name="(tabs)" options={{headerShown: false}} />
+        <Stack.Screen name="new" options={{title: "新規作成"}} />
+        <Stack.Screen name="detail/[id]" options={{title: "詳細"}} />
       </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    </PaperProvider>
   );
 }

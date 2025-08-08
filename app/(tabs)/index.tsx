@@ -1,75 +1,43 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import {useRouter} from "expo-router";
+import {FlatList, View} from "react-native";
+import {Card, Divider, FAB, Text, useTheme} from "react-native-paper";
+import {useEntryStore} from "../../lib/store";
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+export default function Home() {
+  const router = useRouter();
+  const entries = useEntryStore((s) => s.entries);
+  const theme = useTheme();
 
-export default function HomeScreen() {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <View
+      style={{flex: 1, padding: 12, backgroundColor: theme.colors.background}}>
+      <FlatList
+        data={entries}
+        keyExtractor={(item) => item.id}
+        ItemSeparatorComponent={() => <Divider style={{opacity: 0.2}} />}
+        renderItem={({item}) => (
+          <Card
+            mode="elevated"
+            style={{marginVertical: 6}}
+            onPress={() =>
+              router.push({pathname: "/detail/[id]", params: {id: item.id}})
+            }>
+            <Card.Title title={`${item.template}（${item.date}）`} />
+            <Card.Content>
+              <Text variant="bodyMedium" style={{opacity: 0.8}}>
+                {item.sections.map((s) => s.value?.trim()).filter(Boolean)[0] ??
+                  "（未入力）"}
+              </Text>
+            </Card.Content>
+          </Card>
+        )}
+      />
+
+      <FAB
+        icon="plus"
+        onPress={() => router.push("/new" as const)}
+        style={{position: "absolute", right: 16, bottom: 24}}
+      />
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
